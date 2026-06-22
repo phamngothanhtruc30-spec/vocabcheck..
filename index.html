@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Luyện Phát Âm Tiếng Anh Đỉnh Cao</title>
+    <style>
+        :root {
+            --primary: #4a00e0;
+            --secondary: #8e2de2;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(1);
+        }
+
+        /* Hiệu ứng mượt mà khi đổi từ */
+        .fade-change {
+            opacity: 0;
+            transform: scale(0.9) translateY(10px);
+        }
+
+        h1 {
+            color: #4a00e0;
+            margin-top: 0;
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .vocab-image {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 5px solid white;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            margin-bottom: 15px;
+            transition: transform 0.3s;
+        }
+
+        .vocab-image:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .word-display {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--text);
+            margin: 5px 0;
+            text-transform: lowercase;
+        }
+
+        /* Thêm IPA và Nghĩa */
+        .ipa-display {
+            font-size: 18px;
+            color: #7f8c8d;
+            font-family: 'Lucida Sans Unicode', sans-serif;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .meaning-display {
+            font-size: 18px;
+            color: #e67e22;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: #fff3e0;
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-listen {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .btn-speak {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+        
+        .btn-speak.recording {
+            animation: pulse 1.2s infinite;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #4a00e0, #8e2de2);
+            margin: 20px auto 0 auto;
+            padding: 12px 35px;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 75, 43, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 75, 43, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 75, 43, 0); }
+        }
+
+        .result {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .bg-success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .bg-error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+<div id="game-card" class="game-container">
+    <h1>Vocabulary Master 🎮</h1>
+    
+    <div class="card">
+        <img id="vocab-img" class="vocab-image" src="" alt="Vocabulary Image">
+        <div id="word" class="word-display">Loading...</div>
+        <div id="ipa" class="ipa-display">/.../</div>
+        <div id="meaning" class="meaning-display">...</div>
+    </div>
+    
+    <div class="btn-group">
+        <button class="btn btn-listen" onclick="listenWord()">🔊 Nghe mẫu</button>
+        <button class="btn btn-speak" id="speak-btn" onclick="startRecognition()">🎙️ Bấm để nói</button>
+    </div>
+    
+    <div id="result" class="result"></div>
+    
+    <button class="btn btn-next" onclick="nextWord()">Từ tiếp theo ➡️</button>
+</div>
+
+<script>
+    // Danh sách từ vựng bổ sung đầy đủ phiên âm IPA và Nghĩa tiếng Việt
+    const vocabulary = [
+        { word: "garbage collector", ipa: "/ˈɡɑːrbɪdʒ kəˈlektər/", meaning: "Nhân viên thu gom rác", img: "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?w=400" },
+        { word: "electrician", ipa: "/ɪˌlekˈtrɪʃn/", meaning: "Thợ điện", img: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400" },
+        { word: "artisan", ipa: "/ˈɑːrtɪzn/", meaning: "Nghệ nhân, thợ thủ công", img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=400" },
+        { word: "police officer", ipa: "/pəˈliːs ɑːfɪsər/", meaning: "Sĩ quan cảnh sát", img: "https://images.unsplash.com/photo-1596727147705-61a532a659bd?w=400" },
+        { word: "firefighter", ipa: "/ˈfaɪərfaɪtər/", meaning: "Lính cứu hỏa", img: "https://images.unsplash.com/photo-1516533075015-a3838414c3cb?w=400" }
+    ];
+
+    let currentIndex = 0;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+
+    // Bộ phát âm thanh tự động (Web Audio API) tránh lỗi tải file âm thanh bên ngoài
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'success') {
+            // Âm thanh Ting Ting vui tươi (Đúng)
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        } else {
+            // Âm thanh Tạch Tạch trầm đục (Sai)
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.25);
+        }
+    }
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+
+        recognition.onresult = function(event) {
+            const userSpeech = event.results[0][0].transcript.toLowerCase().trim().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            const currentWord = vocabulary[currentIndex].word.toLowerCase().trim();
+            const resultDiv = document.getElementById('result');
+
+            resultDiv.className = "result"; // Reset class
+
+            if (userSpeech === currentWord) {
+                resultDiv.innerHTML = `🎉 Chuẩn xác! Bạn phát âm là: "${userSpeech}"`;
+                resultDiv.classList.add('bg-success');
+                playSound('success');
+            } else {
+                resultDiv.innerHTML = `❌ Chưa đúng! Bạn phát âm là: "${userSpeech}". Hãy thử lại!`;
+                resultDiv.classList.add('bg-error');
+                playSound('error');
+            }
+            resetSpeakButton();
+        };
+
+        recognition.onerror = function() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `🔺 Lỗi hệ thống hoặc chưa nghe rõ, hãy bấm thử lại!`;
+            resultDiv.className = "result bg-error";
+            playSound('error');
+            resetSpeakButton();
+        };
+        
+        recognition.onend = function() {
+            resetSpeakButton();
+        }
+    } else {
+        alert("Trình duyệt không hỗ trợ nhận diện giọng nói. Bạn hãy mở trên Google Chrome nhé!");
+    }
+
+    function resetSpeakButton() {
+        const btn = document.getElementById('speak-btn');
+        btn.innerText = "🎙️ Bấm để nói";
+        btn.classList.remove('recording');
+    }
+
+    function loadWord() {
+        const currentItem = vocabulary[currentIndex];
+        const container = document.getElementById('game-card');
+        
+        // Thêm hiệu ứng chuyển từ mượt mà
+        container.classList.add('fade-change');
+        
+        setTimeout(() => {
+            document.getElementById('word').innerText = currentItem.word;
+            document.getElementById('ipa').innerText = currentItem.ipa;
+            document.getElementById('meaning').innerText = currentItem.meaning;
+            document.getElementById('vocab-img').src = currentItem.img;
+            document.getElementById('result').innerText = "";
+            document.getElementById('result').className = "result";
+            
+            container.classList.remove('fade-change');
+        }, 250);
+    }
+
+    function listenWord() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = vocabulary[currentIndex].word;
+        msg.lang = 'en-US';
+        window.speechSynthesis.speak(msg);
+    }
+
+    function startRecognition() {
+        if (!recognition) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
+        const btn = document.getElementById('speak-btn');
+        btn.innerText = "⚡ Đang nghe...";
+        btn.classList.add('recording');
+        
+        document.getElementById('result').innerText = "";
+        document.getElementById('result').className = "result";
+        
+        recognition.start();
+    }
+
+    function nextWord() {
+        currentIndex = (currentIndex + 1) % vocabulary.length;
+        loadWord();
+    }
+
+    // Chạy từ đầu tiên khi load ứng dụng
+    window.onload = loadWord;
+</script>
+
+</body>
+</html>
